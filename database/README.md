@@ -3,20 +3,32 @@ The Trading Consequences database contains the text mining output for the last r
 
 **Download**
 
-The Trading Consequences database archive can be downloaded here:
+The download that used to be at tcqdev.edina.ac.uk is no longer online. The database is now archived on Zenodo:
 
-[http://tcqdev.edina.ac.uk/trcons.backup.tar.gz](http://tcqdev.edina.ac.uk/trcons.backup.tar.gz)
+[https://doi.org/10.5281/zenodo.25345247](https://doi.org/10.5281/zenodo.25345247)
 
-It is approx. 8GB in size and needs to be unarchived first using tar (it will then be approx. 50GB).
+The dump, `trading_consequences_database_2013.sql.gz`, is approx. 9GB in size (approx. 50GB uncompressed). It is a plain SQL dump of the text mining tables (those named `api_*`). Because of its size it is split into ten parts (`.part00` to `.part09`). Download all ten and rejoin them in order:
+
+```
+cat trading_consequences_database_2013.sql.gz.part* > trading_consequences_database_2013.sql.gz
+md5sum trading_consequences_database_2013.sql.gz   # f9d89780c26eeee121f65737bb35e558
+```
+
+On Windows, use `copy /b` with the parts listed in order. Checksums for the individual parts are in `parts.md5`.
 
 
 **Restoring the Database**
 
-To restore the database we recommend creating a new postgres database, install the PostGIS extension <http://postgis.net> to the newly created database and then use ``pg_restore`` to restore from the backup file using the following options:
+Create a new PostgreSQL database, install the PostGIS extension <http://postgis.net> in it, and load the dump with ``psql``:
 
-```pg_restore -e -Fc -d <dbname> trcons.backup```
+```
+createdb <dbname>
+psql -d <dbname> -c "CREATE EXTENSION postgis"
+gunzip -c trading_consequences_database_2013.sql.gz | psql -d <dbname>
+```
 
-where ``<dbname>`` is the database you have created. Once restored and the indexes have finished building the database should be approx. 80GB in size.
+Once restored and the indexes have finished building the database is approx. 65GB in size. It was last restored on PostgreSQL 16 with PostGIS 3.
+
 
 **Database Content**
 
